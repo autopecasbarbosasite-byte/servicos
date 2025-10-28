@@ -1,0 +1,702 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Autopeças Barbosa Consulta de Serviços - GERENCIÁVEL (Rede)</title>
+    <style>
+        /* ==================================== */
+        /* VARIÁVEIS DE CORES E FONTES */
+        /* ==================================== */
+        :root {
+            --bg-principal: #1A237E;
+            --bg-secundario: rgba(30, 40, 110, 0.85);
+            --cor-texto-principal: #F0F4F8;
+            --cor-texto-secundario: #C5CAE9;
+            --cor-destaque: #FF8C00;
+            --cor-valor: #00E676;
+            --cor-cabeçalho: #173b5e;
+            --cor-borda: rgba(255, 255, 255, 0.1);
+            --sombra-container: 0 20px 50px rgba(0, 0, 0, 0.8);
+            --sombra-card: 0 4px 15px rgba(0, 0, 0, 0.3);
+            --font-titulo: 'Oswald', sans-serif;
+            --font-texto: 'Roboto', sans-serif;
+
+            /* NOVAS CORES DE AÇÃO */
+            --cor-botao-add: #28a745;
+            --cor-botao-edit: #ffc107;
+            --cor-botao-remove: #dc3545;
+        }
+        
+        @import url('https://fonts.googleapis.com/css2?family=Oswald:wght@700&family=Roboto:wght@400;700&display=swap');
+        
+        /* ==================================== */
+        /* ESTILOS BASE E CONTAINER */
+        /* ==================================== */
+        body {
+            font-family: var(--font-texto);
+            margin: 0;
+            padding: 40px;
+            background-color: var(--bg-principal);
+            color: var(--cor-texto-principal);
+            transition: background-color 0.5s;
+            overflow-x: hidden;
+        }
+
+        .container {
+            max-width: 1700px;
+            margin: 0 auto;
+            background: var(--bg-secundario);
+            backdrop-filter: blur(10px); 
+            padding: 50px;
+            border-radius: 20px;
+            border: 1px solid var(--cor-borda);
+            box-shadow: var(--sombra-container);
+            animation: slideInUp 1.2s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+        }
+        .logo {
+            display: block;
+            margin: 0 auto 30px auto;
+            width: 250px;
+            height: auto;
+        }
+        @keyframes slideInUp {
+            from { opacity: 0; transform: translateY(50px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        h1 {
+            font-family: var(--font-titulo);
+            color: var(--cor-destaque);
+            border-bottom: 4px solid var(--cor-destaque);
+            padding-bottom: 15px;
+            margin-bottom: 40px;
+            font-size: 4.5em;
+            letter-spacing: 3px;
+            text-shadow: 0 0 10px rgba(255, 140, 0, 0.7);
+            text-align: center;
+        }
+
+        /* ==================================== */
+        /* BARRA DE BUSCA E BOTÃO DE ADICIONAR */
+        /* ==================================== */
+        .controls-bar {
+            display: flex;
+            gap: 20px;
+            margin-bottom: 40px;
+            align-items: center;
+        }
+        #inputBusca {
+            flex-grow: 1;
+            padding: 18px 25px;
+            border: none;
+            border-radius: 10px;
+            font-size: 1.3em;
+            background-color: rgba(255, 255, 255, 0.1);
+            color: var(--cor-texto-principal);
+            box-shadow: inset 0 0 10px rgba(0, 0, 0, 0.5);
+            transition: all 0.4s ease-in-out;
+            border-left: 5px solid transparent;
+            box-sizing: border-box;
+            margin: 0;
+        }
+        #inputBusca:focus {
+            outline: none;
+            border-left: 5px solid var(--cor-destaque);
+            box-shadow: 0 0 20px rgba(255, 140, 0, 0.5);
+            background-color: rgba(255, 255, 255, 0.2);
+        }
+        
+        .btn-action {
+            padding: 15px 30px;
+            border: none;
+            border-radius: 10px;
+            font-size: 1.1em;
+            font-weight: bold;
+            cursor: pointer;
+            transition: background-color 0.3s, transform 0.3s, box-shadow 0.3s;
+            text-transform: uppercase;
+        }
+        #btnAdicionar {
+            background-color: var(--cor-botao-add);
+            color: #fff;
+            box-shadow: 0 5px 15px rgba(40, 167, 69, 0.5);
+        }
+        #btnAdicionar:hover {
+            background-color: #1e7e34;
+            transform: translateY(-2px);
+            box-shadow: 0 7px 20px rgba(40, 167, 69, 0.7);
+        }
+        
+        /* ==================================== */
+        /* FORMULÁRIO DE ADIÇÃO/EDIÇÃO */
+        /* ==================================== */
+        #formServico {
+            background-color: rgba(255, 255, 255, 0.05);
+            padding: 30px;
+            border-radius: 15px;
+            margin-bottom: 40px;
+            border: 1px solid var(--cor-borda);
+            box-shadow: var(--sombra-card);
+            display: none;
+        }
+        #formServico h2 {
+            font-family: var(--font-titulo);
+            color: var(--cor-destaque);
+            margin-top: 0;
+            border-bottom: 2px solid var(--cor-destaque);
+            padding-bottom: 10px;
+            margin-bottom: 20px;
+            font-size: 2em;
+        }
+        #formServico label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: bold;
+            color: var(--cor-texto-secundario);
+        }
+        #formServico input[type="text"],
+        #formServico input[type="number"],
+        #formServico input[type="password"] {
+            width: calc(100% - 20px);
+            padding: 10px;
+            margin-bottom: 20px;
+            border-radius: 5px;
+            border: 1px solid var(--cor-borda);
+            background-color: rgba(0, 0, 0, 0.3);
+            color: var(--cor-texto-principal);
+            font-size: 1.1em;
+            box-sizing: border-box;
+        }
+        #formServico input:focus {
+            outline: none;
+            border-color: var(--cor-destaque);
+            box-shadow: 0 0 5px var(--cor-destaque);
+        }
+        .form-buttons {
+            display: flex;
+            justify-content: flex-end;
+            gap: 15px;
+        }
+        .btn-form-submit, .btn-form-cancel {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 5px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+        .btn-form-submit {
+            background-color: var(--cor-destaque);
+            color: var(--bg-principal);
+        }
+        .btn-form-submit:hover {
+            background-color: #e67e00;
+        }
+        .btn-form-cancel {
+            background-color: #6c757d;
+            color: #fff;
+        }
+        .btn-form-cancel:hover {
+            background-color: #5a6268;
+        }
+        
+        /* ==================================== */
+        /* TABELA (AJUSTES PARA BOTÕES) */
+        /* ==================================== */
+        table {
+            width: 100%;
+            border-collapse: separate;
+            border-spacing: 0 15px;
+            opacity: 0;
+            animation: fadeInTable 1.5s 0.5s forwards;
+            table-layout: fixed;
+        }
+        @keyframes fadeInTable {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        th {
+            background-color: var(--cor-cabeçalho);
+            color: var(--cor-texto-principal);
+            font-weight: 700;
+            text-transform: uppercase;
+            padding: 20px;
+            letter-spacing: 1px;
+            border: 1px solid var(--cor-cabeçalho);
+            box-shadow: var(--sombra-card);
+            text-align: left;
+        }
+        th:first-child { border-top-left-radius: 10px; border-bottom-left-radius: 10px; }
+        th:last-child { border-top-right-radius: 10px; border-bottom-right-radius: 10px; }
+        
+        th:last-child { 
+            width: 150px;
+            text-align: center;
+        }
+        
+        #tabelaServicos th:nth-child(1) { width: 25%; }
+        #tabelaServicos th:nth-child(2) { width: 40%; }
+        #tabelaServicos th:nth-child(3) { width: 10%; }
+        #tabelaServicos th:nth-child(4) { width: 15%; }
+        #tabelaServicos th:nth-child(5) { width: 10%; }
+
+
+        td {
+            padding: 20px;
+            background-color: rgba(255, 255, 255, 0.08);
+            border: 1px solid var(--cor-borda);
+            color: var(--cor-texto-principal);
+            box-shadow: var(--sombra-card);
+            text-align: left;
+            word-wrap: break-word;
+        }
+
+        td:nth-child(3) { text-align: center; }
+        td:nth-child(4) { text-align: right; }
+        td:last-child { text-align: center; }
+        
+        td:first-child { border-top-left-radius: 10px; border-bottom-left-radius: 10px; }
+        td:last-child { border-top-right-radius: 10px; border-bottom-right-radius: 10px; }
+        
+        #tabelaServicos tbody tr {
+            transition: transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275), box-shadow 0.4s ease;
+            margin-top: 15px;
+        }
+
+        #tabelaServicos tbody tr:hover {
+            transform: translateY(-5px) scale(1.02);
+            background-color: rgba(255, 255, 255, 0.15);
+            box-shadow: 0 10px 25px rgba(255, 140, 0, 0.4);
+        }
+        
+        .btn-inline {
+            padding: 8px 12px;
+            border: none;
+            border-radius: 5px;
+            font-size: 0.9em;
+            cursor: pointer;
+            margin: 0 5px;
+            transition: background-color 0.2s;
+        }
+        .btn-edit {
+            background-color: var(--cor-botao-edit);
+            color: var(--bg-principal);
+        }
+        .btn-edit:hover {
+            background-color: #d8a000;
+        }
+        .btn-remove {
+            background-color: var(--cor-botao-remove);
+            color: #fff;
+        }
+        .btn-remove:hover {
+            background-color: #b02a37;
+        }
+
+        .valor {
+            font-weight: 700;
+            color: var(--cor-valor); 
+            font-size: 1.2em;
+            text-shadow: 0 0 5px rgba(0, 230, 118, 0.5);
+        }
+        .observacao {
+            font-style: italic;
+            color: var(--cor-texto-secundario);
+            font-size: 1em;
+            text-align: center;
+            padding: 15px 0;
+            display: block; 
+        }
+        #tr-observacao { display: table-row !important; }
+        #tr-observacao td {
+            background-color: var(--bg-secundario) !important;
+            border: none !important;
+            box-shadow: none !important;
+            padding: 5px 0;
+            border-radius: 0;
+        }
+        
+        /* ==================================== */
+        /* ESTILO DA ASSINATURA E LINK */
+        /* ==================================== */
+        .assinatura {
+            text-align: right;
+            margin-top: 30px;
+            font-size: 0.8em;
+        }
+
+        .assinatura a {
+            display: inline-block;
+            text-decoration: none;
+            color: var(--cor-texto-secundario);
+            background-color: rgba(255, 140, 0, 0.1);
+            padding: 8px 15px;
+            border-radius: 20px;
+            border: 1px solid rgba(255, 140, 0, 0.5);
+            transition: all 0.3s ease;
+            
+            text-shadow: 0 0 5px var(--cor-destaque);
+            box-shadow: 0 0 5px var(--cor-destaque);
+            animation: pulse 2s infinite alternate;
+        }
+
+        .assinatura a:hover {
+            background-color: var(--cor-destaque);
+            color: var(--bg-principal);
+            transform: scale(1.05);
+            box-shadow: 0 0 15px var(--cor-destaque);
+        }
+
+        @keyframes pulse {
+            from { opacity: 0.8; }
+            to { opacity: 1; }
+        }
+
+        /* NOVO ESTILO PARA O CAMPO DE SENHA */
+        .password-field {
+            margin-left: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .password-field label {
+            font-weight: bold;
+            color: var(--cor-destaque);
+            font-size: 1.1em;
+        }
+        .password-field input {
+            width: 150px; /* Ajuste para o campo de senha */
+            padding: 10px;
+            border-radius: 8px;
+            border: 2px solid var(--cor-destaque);
+            background-color: rgba(0, 0, 0, 0.5);
+            color: var(--cor-texto-principal);
+            font-size: 1em;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <img src="imagewater.png" alt="Logotipo Autopeças Barbosa" class="logo">
+    <h1>Autopeças Barbosa Consulta de Serviços</h1>
+
+    <div class="controls-bar">
+        <input type="text" id="inputBusca" onkeyup="filtrarTabela()" placeholder="🚀 Digite o serviço que deseja consultar para ver a mágica acontecer! (Ex: Protetor de Carter, Farol, R$50)...">
+        
+        <div class="password-field">
+            <label for="adminPassword">🔒 Senha:</label>
+            <input type="password" id="adminPassword" placeholder="Apenas para modificar">
+        </div>
+        
+        <button class="btn-action" id="btnAdicionar" onclick="tentarMostrarFormulario()">➕ Adicionar Serviço</button>
+    </div>
+
+    <div id="formServico">
+        <h2 id="formTitle">Adicionar Novo Serviço</h2>
+        <input type="hidden" id="servicoId">
+        <label for="servicoPrincipal">Serviço Principal:</label>
+        <input type="text" id="servicoPrincipal" placeholder="Ex: TROCA FAROL" required>
+        
+        <label for="detalhes">Detalhes e Aplicação:</label>
+        <input type="text" id="detalhes" placeholder="Ex: Serviço Base / Importados" required>
+        
+        <label for="tempoEstimado">Tempo Estimado (Ex: 1h, 40min, -):</label>
+        <input type="text" id="tempoEstimado" placeholder="Ex: 1h" required>
+        
+        <label for="valorBase">Valor Base (Ex: R$20, Base + R$50, R$10):</label>
+        <input type="text" id="valorBase" placeholder="Ex: R$50" required>
+        
+        <div class="form-buttons">
+            <button class="btn-form-cancel" onclick="ocultarFormulario()">Cancelar</button>
+            <button class="btn-form-submit" onclick="tentarSalvarServico()">Salvar Serviço</button>
+        </div>
+    </div>
+
+    <table id="tabelaServicos">
+        <thead>
+            <tr>
+                <th>Serviço Principal</th>
+                <th>Detalhes e Aplicação</th>
+                <th>Tempo Estimado</th>
+                <th>Valor Base (R$)</th>
+                <th>Ações</th> </tr>
+        </thead>
+        <tbody id="servicosBody">
+            </tbody>
+        <tfoot>
+            <tr id="tr-observacao">
+                <td colspan="5">
+                    <span class="observacao">**ADAPTAÇÕES:** VERIFICAR VALORES NA OFICINA</span>
+                </td>
+            </tr>
+        </tfoot>
+    </table>
+
+    <div class="assinatura">
+        <a href="https://www.autopecasbarbosa.com.br/" target="_blank">By André Torres</a>
+    </div>
+</div>
+
+<script>
+    // ------------------------------------------------------------------------------------------------
+    // ⚠️ CONFIGURAÇÃO DE REDE MANUAL (SEM SERVIDOR WEB)
+    // ------------------------------------------------------------------------------------------------
+
+    // ➡️ 1. Nome do arquivo de dados centralizado. Deve estar na mesma pasta do HTML.
+    const ARQUIVO_DADOS_NOME = 'servicos.json'; 
+
+    // ➡️ 2. A senha correta continua sendo a sua chave de segurança.
+    const SENHA_CORRETA = "BARBOSA50ANOS"; 
+    
+    // ➡️ 3. Intervalo de Recarga Automática (Polling): 10000ms = 10 segundos
+    const INTERVALO_RECARGA_MS = 10000; 
+
+    let listaServicos = [];
+    
+    // ------------------------------------------------------------------------------------------------
+    // 🔄 FUNÇÕES DE CARREGAMENTO E SALVAMENTO (ADAPTADAS PARA ARQUIVO LOCAL/REDE)
+    // ------------------------------------------------------------------------------------------------
+
+    async function carregarServicos() {
+        try {
+            // Adiciona timestamp para evitar que o navegador use o cache local
+            const response = await fetch(ARQUIVO_DADOS_NOME + '?t=' + Date.now()); 
+            
+            if (response.ok) {
+                const dados = await response.json();
+                listaServicos = dados;
+                renderizarTabela();
+            } else {
+                console.error(`Falha ao carregar o arquivo ${ARQUIVO_DADOS_NOME}. Usando dados de fallback.`);
+                // Tenta carregar do localStorage (fallback) para não perder o trabalho
+                const fallbackData = localStorage.getItem('tempServicos');
+                if (fallbackData) {
+                    listaServicos = JSON.parse(fallbackData);
+                    renderizarTabela();
+                } else {
+                    listaServicos = []; 
+                    renderizarTabela();
+                }
+            }
+        } catch (error) {
+            console.error('Erro ao processar o carregamento do JSON:', error);
+            // Tenta carregar do localStorage (fallback)
+            const fallbackData = localStorage.getItem('tempServicos');
+            if (fallbackData) {
+                listaServicos = JSON.parse(fallbackData);
+                renderizarTabela();
+            } else {
+                listaServicos = [];
+                renderizarTabela();
+            }
+        }
+    }
+
+    /**
+     * ⚠️ Função CHAVE: Gera o JSON e força o download.
+     * O usuário DEVE salvar/substituir o arquivo central na rede.
+     */
+    function forcarDownloadECorrecaoManual() {
+        const jsonContent = JSON.stringify(listaServicos, null, 4); // O '4' formata o JSON
+        const blob = new Blob([jsonContent], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = ARQUIVO_DADOS_NOME;
+        document.body.appendChild(a);
+        
+        a.click();
+        
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        
+        alert(`SUCESSO! O arquivo ${ARQUIVO_DADOS_NOME} foi gerado. 
+        
+        PASSOS FINAIS:
+        1. Salve este arquivo na pasta de rede, 
+        2. Certifique-se de SUBSTITUIR o arquivo existente para que as mudanças surtam efeito em todos os PCs.
+        
+        O programa irá recarregar automaticamente.`);
+        
+        localStorage.setItem('tempServicos', jsonContent); // Salva cópia local como backup
+    }
+
+
+    /**
+     * Configura a recarga automática (Polling).
+     */
+    function configurarRecargaAutomatica() {
+        setInterval(carregarServicos, INTERVALO_RECARGA_MS); 
+    }
+
+    // ------------------------------------------------------------------------------------------------
+    // 🔒 LÓGICA DE SEGURANÇA E AÇÕES
+    // ------------------------------------------------------------------------------------------------
+
+    function verificarSenha() {
+        const senhaDigitada = document.getElementById("adminPassword").value;
+        if (senhaDigitada === SENHA_CORRETA) {
+            document.getElementById("adminPassword").value = '';
+            return true;
+        } else {
+            alert("Acesso Negado. Senha incorreta para modificação.");
+            return false;
+        }
+    }
+    
+    function tentarMostrarFormulario() {
+        if (verificarSenha()) {
+            mostrarFormulario();
+        }
+    }
+
+    function tentarSalvarServico() {
+        if (verificarSenha()) {
+            salvarServicoNaLista();
+            forcarDownloadECorrecaoManual();
+        }
+    }
+
+    function tentarPrepararEdicao(id) {
+        if (verificarSenha()) {
+            const servico = listaServicos.find(s => s.id === id);
+            if (servico) {
+                mostrarFormulario(servico);
+            }
+        }
+    }
+
+    function tentarRemoverServico(id) {
+        if (verificarSenha()) {
+            if (confirm('Tem certeza que deseja remover este serviço permanentemente?')) {
+                removerServicoDaLista(id);
+                forcarDownloadECorrecaoManual(); 
+            }
+        }
+    }
+    
+    // ------------------------------------------------------------------------------------------------
+    // FUNÇÕES DE MANIPULAÇÃO DA LISTA (Salvar, Remover, Renderizar, Filtrar)
+    // ------------------------------------------------------------------------------------------------
+
+    function salvarServicoNaLista() {
+        const id = document.getElementById('servicoId').value;
+        const principal = document.getElementById('servicoPrincipal').value.toUpperCase();
+        const detalhes = document.getElementById('detalhes').value;
+        const tempo = document.getElementById('tempoEstimado').value;
+        const valor = document.getElementById('valorBase').value;
+
+        if (!principal || !detalhes || !tempo || !valor) {
+            alert('Por favor, preencha todos os campos.');
+            return;
+        }
+
+        const novoOuEditadoServico = {
+            principal: principal.startsWith('**') ? principal : `**${principal}**`,
+            detalhes,
+            tempo,
+            valor
+        };
+
+        if (id) {
+            const index = listaServicos.findIndex(s => s.id == id);
+            if (index !== -1) {
+                listaServicos[index] = { id: parseInt(id), ...novoOuEditadoServico };
+                alert('Serviço editado com sucesso! Agora, salve o arquivo JSON para sincronizar na rede.');
+            }
+        } else {
+            const novoId = listaServicos.length > 0 ? Math.max(...listaServicos.map(s => s.id)) + 1 : 1;
+            listaServicos.push({ id: novoId, ...novoOuEditadoServico });
+            alert('Serviço adicionado com sucesso! Agora, salve o arquivo JSON para sincronizar na rede.');
+        }
+
+        renderizarTabela();
+        ocultarFormulario();
+        document.getElementById("inputBusca").value = "";
+    }
+
+    function removerServicoDaLista(id) {
+        listaServicos = listaServicos.filter(servico => servico.id !== id);
+        renderizarTabela();
+        document.getElementById("inputBusca").value = "";
+        alert('Serviço removido! Agora, salve o arquivo JSON para sincronizar na rede.');
+    }
+    
+    function renderizarTabela(servicosParaMostrar = listaServicos) {
+        const tbody = document.getElementById('servicosBody');
+        tbody.innerHTML = '';
+
+        servicosParaMostrar.forEach(servico => {
+            const tr = document.createElement('tr');
+            tr.innerHTML = `
+                <td>${servico.principal}</td>
+                <td>${servico.detalhes}</td>
+                <td>${servico.tempo}</td>
+                <td class="valor">${servico.valor}</td>
+                <td>
+                    <button class="btn-inline btn-edit" onclick="tentarPrepararEdicao(${servico.id})">✏️ Editar</button>
+                    <button class="btn-inline btn-remove" onclick="tentarRemoverServico(${servico.id})">🗑️ Remover</button>
+                </td>
+            `;
+            tbody.appendChild(tr);
+        });
+
+        document.getElementById("tr-observacao").style.display = "table-row";
+    }
+
+    function mostrarFormulario(servico = null) {
+        document.getElementById('formServico').style.display = 'block';
+        document.getElementById('btnAdicionar').style.display = 'none';
+        
+        document.getElementById('servicoId').value = '';
+        document.getElementById('servicoPrincipal').value = '';
+        document.getElementById('detalhes').value = '';
+        document.getElementById('tempoEstimado').value = '';
+        document.getElementById('valorBase').value = '';
+
+        if (servico) {
+            document.getElementById('formTitle').textContent = 'Editar Serviço';
+            document.getElementById('servicoId').value = servico.id;
+            document.getElementById('servicoPrincipal').value = servico.principal.replace(/\*\*/g, '');
+            document.getElementById('detalhes').value = servico.detalhes;
+            document.getElementById('tempoEstimado').value = servico.tempo;
+            document.getElementById('valorBase').value = servico.valor;
+        } else {
+            document.getElementById('formTitle').textContent = 'Adicionar Novo Serviço';
+        }
+    }
+
+    function ocultarFormulario() {
+        document.getElementById('formServico').style.display = 'none';
+        document.getElementById('btnAdicionar').style.display = 'block';
+    }
+
+    function filtrarTabela() {
+        const input = document.getElementById("inputBusca");
+        const filter = input.value.toUpperCase();
+        
+        if (filter === "") {
+            renderizarTabela(listaServicos);
+            return;
+        }
+
+        const servicosFiltrados = listaServicos.filter(servico => {
+            const principal = servico.principal.toUpperCase();
+            const detalhes = servico.detalhes.toUpperCase();
+            const valor = servico.valor.toUpperCase();
+            
+            return principal.includes(filter) || detalhes.includes(filter) || valor.includes(filter);
+        });
+
+        renderizarTabela(servicosFiltrados);
+    }
+    
+    // Inicialização:
+    carregarServicos();
+    configurarRecargaAutomatica();
+</script>
+
+</body>
+</html>
